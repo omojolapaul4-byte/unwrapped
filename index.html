@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unwrapped — Christmas Class Notes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b2b22;
+      --bg-soft: #123c30;
+      --card: #faf6ee;
+      --text: #1c2420;
+      --muted: #5c6660;
+      --gold: #d4a843;
+      --cranberry: #9b2235;
+      --border: #e5dccb;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, var(--bg) 0%, #071e17 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+    header {
+      text-align: center;
+      color: #faf6ee;
+      margin-bottom: 22px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(212, 168, 67, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      margin-bottom: 6px;
+    }
+    header p { color: #d5dfd9; font-size: 14px; }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: var(--bg);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .tab.active {
+      background: var(--bg);
+      color: #fff;
+      border-color: var(--bg);
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 0 6px;
+      color: var(--bg);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 14px;
+      transition: transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--cranberry); color: #fff; }
+    .btn-gold { background: var(--gold); color: #1c1608; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--bg);
+      color: var(--bg);
+    }
+    .toggle-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .toggle-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .toggle-btn.active {
+      background: var(--bg-soft);
+      color: #fff;
+      border-color: var(--bg-soft);
+    }
+    .share-box {
+      background: #f0e8d7;
+      padding: 12px;
+      border-radius: 10px;
+      word-break: break-all;
+      font-size: 13px;
+      margin-top: 8px;
+      border: 1px dashed var(--gold);
+    }
+    .msg-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .msg-prompt {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cranberry);
+      margin-bottom: 6px;
+    }
+    .msg-body { font-size: 15px; line-height: 1.5; }
+    .hidden { display: none !important; }
+    .notice {
+      background: #fff3cd;
+      color: #664d03;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .small { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    footer {
+      text-align: center;
+      color: #9cb3a8;
+      font-size: 12px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Christmas Edition 2026</div>
+      <h1>Unwrapped</h1>
+      <p>Share your link. Read anonymous notes & open love.</p>
+    </header>
+
+    <!-- SETUP NOTICE (Hidden once Firebase config is added) -->
+    <div id="setupNotice" class="card notice hidden">
+      <strong>Setup needed:</strong> Paste your Firebase config inside <code>index.html</code> so accounts and messages sync online across phones.
+    </div>
+
+    <!-- SEND MESSAGE VIEW (Public when ?u=username is in URL) -->
+    <section id="sendView" class="card hidden">
+      <h2 id="sendTitle">Leave a note</h2>
+      <p class="small" style="margin-top:0;margin-bottom:10px;">Pick a prompt or write a freeform Christmas note.</p>
+
+      <div class="tabs">
+        <button class="tab active" id="modePromptBtn" onclick="setMode('prompt')">Pick a Prompt</button>
+        <button class="tab" id="modeFreeBtn" onclick="setMode('free')">Freeform Note</button>
+      </div>
+
+      <div id="promptSection">
+        <label for="categorySelect">Category</label>
+        <select id="categorySelect" onchange="populatePrompts()"></select>
+
+        <label for="promptSelect">Question</label>
+        <select id="promptSelect"></select>
+      </div>
+
+      <label for="messageInput">Your message</label>
+      <textarea id="messageInput" placeholder="Write something honest, funny, or kind..."></textarea>
+
+      <label>Identity</label>
+      <div class="toggle-row">
+        <button type="button" class="toggle-btn active" id="anonBtn" onclick="setIdentity('anon')">Stay Anonymous</button>
+        <button type="button" class="toggle-btn" id="namedBtn" onclick="setIdentity('named')">Show My Name</button>
+      </div>
+
+      <div id="senderNameWrap" class="hidden">
+        <label for="senderName">Your name</label>
+        <input id="senderName" type="text" placeholder="e.g., Tosin" />
+      </div>
+
+      <button class="btn btn-primary" onclick="submitMessage()">Send Unwrapped Note</button>
+      <p id="sendStatus" class="small"></p>
+      <button class="btn btn-outline" onclick="window.location.href = window.location.pathname">Create Your Own Unwrapped Link</button>
+    </section>
+
+    <!-- AUTH VIEW -->
+    <section id="authView" class="card">
+      <div class="tabs">
+        <button class="tab active" id="tabLogin" onclick="switchAuth('login')">Sign In</button>
+        <button class="tab" id="tabSignup" onclick="switchAuth('signup')">Create Account</button>
+      </div>
+
+      <div id="usernameWrap" class="hidden">
+        <label for="usernameInput">Choose your unique username</label>
+        <input id="usernameInput" type="text" placeholder="e.g., dpaul" />
+      </div>
+
+      <label for="emailInput">Email</label>
+      <input id="emailInput" type="email" placeholder="you@example.com" />
+
+      <label for="passwordInput">Password</label>
+      <input id="passwordInput" type="password" placeholder="At least 6 characters" />
+
+      <button class="btn btn-primary" id="authSubmitBtn" onclick="handleAuth()">Sign In</button>
+      <p id="authError" class="small" style="color:var(--cranberry);"></p>
+    </section>
+
+    <!-- DASHBOARD / INBOX VIEW -->
+    <section id="dashboardView" class="hidden">
+      <div class="card">
+        <h2 id="welcomeTitle">Your Unwrapped Link</h2>
+        <div class="share-box" id="shareLinkText"></div>
+        <button class="btn btn-gold" onclick="copyLink()">Copy Share Link</button>
+        <button class="btn btn-primary" onclick="shareWhatsApp()">Share to WhatsApp</button>
+        <button class="btn btn-outline" onclick="logout()">Sign Out</button>
+      </div>
+
+      <div class="card">
+        <h2 id="inboxHeader">Your Inbox (0)</h2>
+        <div id="messagesList">
+          <p class="small">No notes yet. Share your link on the class group!</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>Unwrapped &bull; Built for Christmas Class Wrapped</footer>
+  </div>
+
+  <!-- Firebase SDK (Compat v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    // ==============================
+    // 1. PASTE YOUR FIREBASE CONFIG
+    // ==============================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = !firebaseConfig.apiKey.startsWith("YOUR_");
+    let auth, db;
+    if (isConfigured) {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+    } else {
+      document.getElementById("setupNotice").classList.remove("hidden");
+    }
+
+    // ==============================
+    // 2. ALL 46 CLASS PROMPTS
+    // ==============================
+    const PROMPTS = {
+      "1. The Year in Review": [
+        "What was the most memorable moment for you as a member of this class?",
+        "What was the funniest thing that happened in our class this year?",
+        "What was one unexpected challenge you experienced this year?",
+        "Which class event or activity did you enjoy the most?",
+        "What was your biggest academic struggle this year?",
+        "What is one thing about this class that you will never forget?",
+        "What was your most embarrassing classroom moment?",
+        "Which experience made you realise that you were truly part of this class?"
+      ],
+      "2. Appreciation Corner": [
+        "Mention someone who made your year easier.",
+        "Who is one person in this class you'd like to appreciate but haven't had the opportunity to?",
+        "Mention someone whose academic dedication inspires you.",
+        "Who made you laugh when you needed it most?",
+        "Mention someone who surprised you positively this year.",
+        "Who would you like to work with on a project next year?",
+        "Mention someone you think deserves more recognition in this class.",
+        "Who has been unexpectedly kind to you?"
+      ],
+      "3. How Well Do You Know Your Classmates?": [
+        "Mention someone you would like to know better.",
+        "Who in this class do you think has a hidden talent?",
+        "Who would you trust to organise an entire class event?",
+        "Who do you think would make an excellent lecturer someday?",
+        "Who is most likely to become a very successful person?",
+        "Who would you choose as your partner for a spontaneous adventure?",
+        "Who do you think has changed the most this year?",
+        "Mention someone whose personality you admire."
+      ],
+      "4. Funny Class Moments": [
+        "Who is most likely to ask a question immediately after a lecturer says, \"Any questions?\"",
+        "Who is most likely to sleep through an entire lecture?",
+        "Who is the unofficial class comedian?",
+        "Who is most likely to say, \"I haven't read anything\" and still perform excellently?",
+        "Who is most likely to disappear after lectures?",
+        "Who is the class's unofficial news correspondent?",
+        "Who is most likely to start a conversation that turns into a two-hour discussion?",
+        "Who would you nominate as the class president of procrastination?"
+      ],
+      "5. Reflection and Connection": [
+        "What is one thing you wish you had done differently this year?",
+        "What did being part of this class teach you about people?",
+        "What is one misconception you had about someone that changed after getting to know them?",
+        "What is one quality you have come to appreciate in your classmates?",
+        "What is something you wish we did more often as a class?",
+        "What is one thing you hope improves in our class next year?",
+        "If you could send the entire class one message, what would it be?"
+      ],
+      "6. The Spicy But Harmless Ones": [
+        "Who did you initially think was intimidating but turned out to be approachable?",
+        "Who did you become friends with unexpectedly?",
+        "Who would you like to sit beside more often?",
+        "Who has the most contagious laughter?",
+        "Who would you describe as a walking encyclopedia?",
+        "Who is someone you didn't expect to become friends with?",
+        "Who would you like to exchange phone numbers with if you haven't already?",
+        "Who do you think deserves a special shout-out before the year ends?"
+      ]
+    };
+
+    // ==============================
+    // 3. STATE & ROUTING
+    // ==============================
+    const params = new URLSearchParams(window.location.search);
+    const targetUsername = params.get("u")?.toLowerCase().trim();
+    let currentMode = "prompt";
+    let currentIdentity = "anon";
+    let authMode = "login";
+    let currentUsername = "";
+
+    const catSelect = document.getElementById("categorySelect");
+    Object.keys(PROMPTS).forEach(cat => {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      catSelect.appendChild(opt);
+    });
+    function populatePrompts() {
+      const pSelect = document.getElementById("promptSelect");
+      pSelect.innerHTML = "";
+      PROMPTS[catSelect.value].forEach(q => {
+        const opt = document.createElement("option");
+        opt.value = q;
+        opt.textContent = q;
+        pSelect.appendChild(opt);
+      });
+    }
+    populatePrompts();
+
+    if (targetUsername) {
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("sendView").classList.remove("hidden");
+      document.getElementById("sendTitle").textContent = `Leave a note for @${targetUsername}`;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("modePromptBtn").classList.toggle("active", mode === "prompt");
+      document.getElementById("modeFreeBtn").classList.toggle("active", mode === "free");
+      document.getElementById("promptSection").classList.toggle("hidden", mode === "free");
+    }
+
+    function setIdentity(id) {
+      currentIdentity = id;
+      document.getElementById("anonBtn").classList.toggle("active", id === "anon");
+      document.getElementById("namedBtn").classList.toggle("active", id === "named");
+      document.getElementById("senderNameWrap").classList.toggle("hidden", id === "anon");
+    }
+
+    function switchAuth(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("usernameWrap").classList.toggle("hidden", mode === "login");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Sign In" : "Create Account";
+      document.getElementById("authError").textContent = "";
+    }
+
+    // ==============================
+    // 4. AUTH & DATABASE ACTIONS
+    // ==============================
+    async function handleAuth() {
+      if (!isConfigured) {
+        document.getElementById("authError").textContent = "Add your Firebase config first.";
+        return;
+      }
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      const errEl = document.getElementById("authError");
+      errEl.textContent = "";
+
+      try {
+        if (authMode === "signup") {
+          const uname = document.getElementById("usernameInput").value.toLowerCase().replace(/[^a-z0-9_]/g, "");
+          if (uname.length < 3) throw new Error("Username must be at least 3 letters/numbers.");
+          const check = await db.collection("users").doc(uname).get();
+          if (check.exists) throw new Error("That username is already taken.");
+
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          await db.collection("users").doc(uname).set({
+            uid: cred.user.uid,
+            username: uname,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          await db.collection("uidMap").doc(cred.user.uid).set({ username: uname });
+        } else {
+          await auth.signInWithEmailAndPassword(email, pass);
+        }
+      } catch (e) {
+        errEl.textContent = e.message;
+      }
+    }
+
+    async function submitMessage() {
+      if (!isConfigured) {
+        document.getElementById("sendStatus").textContent = "Firebase is not configured yet.";
+        return;
+      }
+      const text = document.getElementById("messageInput").value.trim();
+      const status = document.getElementById("sendStatus");
+      if (!text) { status.textContent = "Please write a message first."; return; }
+
+      const sender = currentIdentity === "named"
+        ? (document.getElementById("senderName").value.trim() || "Anonymous")
+        : "Anonymous";
+
+      const prompt = currentMode === "prompt"
+        ? document.getElementById("promptSelect").value
+        : "Freeform Christmas Note";
+
+      try {
+        await db.collection("messages").add({
+          toUsername: targetUsername,
+          prompt,
+          text,
+          sender,
+          isAnonymous: currentIdentity === "anon",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById("messageInput").value = "";
+        status.textContent = "Sent! Your note is now in their Unwrapped inbox.";
+      } catch (e) {
+        status.textContent = "Could not send: " + e.message;
+      }
+    }
+
+    if (isConfigured) {
+      auth.onAuthStateChanged(async user => {
+        if (targetUsername) return;
+        if (user) {
+          const mapDoc = await db.collection("uidMap").doc(user.uid).get();
+          currentUsername = mapDoc.exists ? mapDoc.data().username : "user";
+          document.getElementById("authView").classList.add("hidden");
+          document.getElementById("dashboardView").classList.remove("hidden");
+          const link = `${window.location.origin}${window.location.pathname}?u=${currentUsername}`;
+          document.getElementById("shareLinkText").textContent = link;
+          document.getElementById("welcomeTitle").textContent = `@${currentUsername}'s Unwrapped`;
+          listenMessages(currentUsername);
+        } else {
+          document.getElementById("authView").classList.remove("hidden");
+          document.getElementById("dashboardView").classList.add("hidden");
+        }
+      });
+    }
+
+    function listenMessages(uname) {
+      db.collection("messages")
+        .where("toUsername", "==", uname)
+        .onSnapshot(snap => {
+          const list = document.getElementById("messagesList");
+          document.getElementById("inboxHeader").textContent = `Your Inbox (${snap.size})`;
+          if (snap.empty) {
+            list.innerHTML = `<p class="small">No notes yet. Share your link on the class group!</p>`;
+            return;
+          }
+          const docs = [];
+          snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
+          docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+          list.innerHTML = docs.map(m => `
+            <div class="msg-item">
+              <div class="msg-meta">
+                <strong>${m.isAnonymous ? "Anonymous" : "From: " + escapeHtml(m.sender)}</strong>
+                <span>${m.isAnonymous ? "Hidden" : "Open"}</span>
+              </div>
+              <div class="msg-prompt">${escapeHtml(m.prompt)}</div>
+              <div class="msg-body">${escapeHtml(m.text)}</div>
+            </div>
+          `).join("");
+        });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function copyLink() {
+      const link = document.getElementById("shareLinkText").textContent;
+      navigator.clipboard.writeText(link);
+      alert("Link copied!");
+    }
+
+    function shareWhatsApp() {
+      const link = document.getElementById("shareLinkText").textContent;
+      const msg = encodeURIComponent(`Send me an anonymous (or open) Christmas note on Unwrapped! ${link}`);
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    }
+
+    function logout() { auth.signOut(); }
+  </script>
+</body>
+</html>
