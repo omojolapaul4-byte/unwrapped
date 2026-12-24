@@ -289,14 +289,14 @@
     // ==============================
     // 1. FIREBASE CONFIG
     // ==============================
-   const firebaseConfig = {
-  apiKey: "AIzaSyC2UAs0O7Y3eEZAkYixjlrypnrqX3ppxug",
-  authDomain: "unwrapped-db6e7.firebaseapp.com",
-  projectId: "unwrapped-db6e7",
-  storageBucket: "unwrapped-db6e7.firebasestorage.app",
-  messagingSenderId: "22799911708",
-  appId: "1:22799911708:web:ca3c837d78a0eee9ecc8d9"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyC2UAs007Y3eEZAKYixjlrypnrqX3ppxug",
+      authDomain: "unwrapped-db6e7.firebaseapp.com",
+      projectId: "unwrapped-db6e7",
+      storageBucket: "unwrapped-db6e7.firebasestorage.app",
+      messagingSenderId: "22799911708",
+      appId: "1:22799911708:web:ca3c837d78a0eee9ecc8d9"
+    };
 
     const isConfigured = !firebaseConfig.apiKey.startsWith("YOUR_");
     let auth, db;
@@ -382,6 +382,7 @@
     let currentIdentity = "anon";
     let authMode = "login";
     let currentUsername = "";
+    let isSigningUp = false;
 
     const catSelect = document.getElementById("categorySelect");
     Object.keys(PROMPTS).forEach(cat => {
@@ -431,6 +432,16 @@
       document.getElementById("authError").textContent = "";
     }
 
+    function showDashboard(uname) {
+      currentUsername = uname;
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("dashboardView").classList.remove("hidden");
+      const link = `${window.location.origin}${window.location.pathname}?u=${uname}`;
+      document.getElementById("shareLinkText").textContent = link;
+      document.getElementById("welcomeTitle").textContent = `@${uname}'s Unwrapped`;
+      listenMessages(uname);
+    }
+
     // ==============================
     // 4. AUTH & DATABASE ACTIONS
     // ==============================
@@ -451,6 +462,7 @@
           const check = await db.collection("users").doc(uname).get();
           if (check.exists) throw new Error("That username is already taken.");
 
+          isSigningUp = true;
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           await db.collection("users").doc(uname).set({
             uid: cred.user.uid,
@@ -458,10 +470,13 @@
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
           await db.collection("uidMap").doc(cred.user.uid).set({ username: uname });
+          isSigningUp = false;
+          showDashboard(uname);
         } else {
           await auth.signInWithEmailAndPassword(email, pass);
         }
       } catch (e) {
+        isSigningUp = false;
         errEl.textContent = e.message;
       }
     }
@@ -501,16 +516,12 @@
 
     if (isConfigured) {
       auth.onAuthStateChanged(async user => {
-        if (targetUsername) return;
+        if (targetUsername || isSigningUp) return;
         if (user) {
           const mapDoc = await db.collection("uidMap").doc(user.uid).get();
-          currentUsername = mapDoc.exists ? mapDoc.data().username : "user";
-          document.getElementById("authView").classList.add("hidden");
-          document.getElementById("dashboardView").classList.remove("hidden");
-          const link = `${window.location.origin}${window.location.pathname}?u=${currentUsername}`;
-          document.getElementById("shareLinkText").textContent = link;
-          document.getElementById("welcomeTitle").textContent = `@${currentUsername}'s Unwrapped`;
-          listenMessages(currentUsername);
+          if (mapDoc.exists) {
+            showDashboard(mapDoc.data().username);
+          }
         } else {
           document.getElementById("authView").classList.remove("hidden");
           document.getElementById("dashboardView").classList.add("hidden");
