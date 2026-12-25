@@ -27,7 +27,7 @@
       min-height: 100vh;
       padding: 20px 14px 40px;
     }
-    .container { max-width: 520px; margin: 0 auto; }
+    .container { max-width: 520px; margin: 0 auto; position: relative; z-index: 1; }
     header {
       text-align: center;
       color: #faf6ee;
@@ -148,7 +148,7 @@
     .toggle-row {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 6px;
     }
     .toggle-btn {
       flex: 1;
@@ -250,7 +250,13 @@
     <!-- SEND MESSAGE VIEW (Public when ?u=username is in URL) -->
     <section id="sendView" class="card hidden">
       <h2 id="sendTitle">Leave a note</h2>
-      <p class="small" style="margin-top:0;margin-bottom:10px;">Pick a prompt or write a freeform Christmas note.</p>
+      <p class="small" style="margin-top:0;margin-bottom:10px;">Pick a prompt or write a freeform note.</p>
+
+      <label>When should this open?</label>
+      <div class="toggle-row" style="margin-bottom:14px;">
+        <button type="button" class="toggle-btn active" id="typeXmasBtn" onclick="setNoteType('xmas')">🎄 Christmas (9 PM)</button>
+        <button type="button" class="toggle-btn" id="typeNyBtn" onclick="setNoteType('ny')">🎆 New Year (Jan 1)</button>
+      </div>
 
       <div class="tabs">
         <button class="tab active" id="modePromptBtn" onclick="setMode('prompt')">Pick a Prompt</button>
@@ -336,14 +342,14 @@
     // ==============================
     // 1. FIREBASE CONFIG
     // ==============================
-   const firebaseConfig = {
-  apiKey: "AIzaSyC2UAs0O7Y3eEZAkYixjlrypnrqX3ppxug",
-  authDomain: "unwrapped-db6e7.firebaseapp.com",
-  projectId: "unwrapped-db6e7",
-  storageBucket: "unwrapped-db6e7.firebasestorage.app",
-  messagingSenderId: "22799911708",
-  appId: "1:22799911708:web:ca3c837d78a0eee9ecc8d9"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyC2UAs0O7Y3eEZAkYixjlrypnrqX3ppxug",
+      authDomain: "unwrapped-db6e7.firebaseapp.com",
+      projectId: "unwrapped-db6e7",
+      storageBucket: "unwrapped-db6e7.firebasestorage.app",
+      messagingSenderId: "22799911708",
+      appId: "1:22799911708:web:ca3c837d78a0eee9ecc8d9"
+    };
 
     const isConfigured = !firebaseConfig.apiKey.startsWith("YOUR_");
     let auth, db;
@@ -358,7 +364,7 @@
     // ==============================
     // 2. UNLOCK TIMERS (WAT / UTC+1)
     // ==============================
-    const XMAS_UNLOCK = new Date("2026-12-25T20:00:00+01:00").getTime();
+    const XMAS_UNLOCK = new Date("2026-12-25T21:00:00+01:00").getTime();
     const NY_UNLOCK = new Date("2027-01-01T00:00:00+01:00").getTime();
 
     function formatCountdown(ms) {
@@ -468,6 +474,7 @@
     const targetUsername = params.get("u")?.toLowerCase().trim();
     let currentMode = "prompt";
     let currentIdentity = "anon";
+    let currentNoteType = "xmas";
     let authMode = "login";
     let currentUsername = "";
     let isSigningUp = false;
@@ -495,6 +502,19 @@
       document.getElementById("authView").classList.add("hidden");
       document.getElementById("sendView").classList.remove("hidden");
       document.getElementById("sendTitle").textContent = `Leave a note for @${targetUsername}`;
+    }
+
+    function setNoteType(type) {
+      currentNoteType = type;
+      document.getElementById("typeXmasBtn").classList.toggle("active", type === "xmas");
+      document.getElementById("typeNyBtn").classList.toggle("active", type === "ny");
+      if (type === "ny") {
+        catSelect.value = "7. 2027 New Year Time Capsule (Opens Jan 1)";
+        populatePrompts();
+      } else if (catSelect.value.startsWith("7.")) {
+        catSelect.selectedIndex = 0;
+        populatePrompts();
+      }
     }
 
     function setMode(mode) {
@@ -585,9 +605,9 @@
       const category = currentMode === "prompt" ? catSelect.value : "Freeform";
       const prompt = currentMode === "prompt"
         ? document.getElementById("promptSelect").value
-        : "Freeform Christmas Note";
+        : (currentNoteType === "ny" ? "Freeform New Year Note" : "Freeform Christmas Note");
 
-      const isNewYear = category.startsWith("7.");
+      const isNewYear = currentNoteType === "ny" || category.startsWith("7.");
 
       try {
         await db.collection("messages").add({
@@ -603,7 +623,7 @@
         document.getElementById("messageInput").value = "";
         status.textContent = isNewYear
           ? "Sealed! This note will unlock on Jan 1, 2027 at 12:00 AM."
-          : "Sent! Their Christmas note will unlock at 8:00 PM tonight.";
+          : "Sent! Their Christmas note will unlock at 9:00 PM tonight.";
       } catch (e) {
         status.textContent = "Could not send: " + e.message;
       }
@@ -652,7 +672,7 @@
             <div class="msg-item locked">
               <div class="lock-icon">${isNy ? "🎆🔒" : "🎁🔒"}</div>
               <div class="lock-title">${isNy ? "Sealed New Year Time Capsule" : "Sealed Christmas Note"}</div>
-              <div class="lock-sub">${m.isAnonymous ? "Anonymous note" : "Open note"} &bull; Unlocks ${isNy ? "Jan 1, 2027 at 12:00 AM" : "Dec 25 at 8:00 PM"}</div>
+              <div class="lock-sub">${m.isAnonymous ? "Anonymous note" : "Open note"} &bull; Unlocks ${isNy ? "Jan 1, 2027 at 12:00 AM" : "Dec 25 at 9:00 PM"}</div>
             </div>
           `;
         }
