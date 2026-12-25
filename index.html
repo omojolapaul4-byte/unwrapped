@@ -63,6 +63,32 @@
       margin-bottom: 10px;
       color: var(--bg);
     }
+    .timer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .timer-box {
+      background: var(--bg-soft);
+      color: #faf6ee;
+      border: 1px solid rgba(212, 168, 67, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .timer-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .timer-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
     .tabs {
       display: flex;
       gap: 8px;
@@ -155,6 +181,12 @@
       padding: 14px;
       margin-top: 12px;
     }
+    .msg-item.locked {
+      background: #f6f1e6;
+      border: 1px dashed var(--gold);
+      text-align: center;
+      padding: 18px 14px;
+    }
     .msg-meta {
       display: flex;
       justify-content: space-between;
@@ -169,6 +201,9 @@
       margin-bottom: 6px;
     }
     .msg-body { font-size: 15px; line-height: 1.5; }
+    .lock-icon { font-size: 22px; margin-bottom: 4px; }
+    .lock-title { font-weight: 700; font-size: 14px; color: var(--bg); }
+    .lock-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .hidden { display: none !important; }
     .notice {
       background: #fff3cd;
@@ -190,10 +225,22 @@
 <body>
   <div class="container">
     <header>
-      <div class="badge">Christmas Edition 2026</div>
+      <div class="badge">Christmas &amp; New Year Edition</div>
       <h1>Unwrapped</h1>
-      <p>Share your link. Read anonymous notes & open love.</p>
+      <p>Share your link. Read anonymous notes &amp; open love.</p>
     </header>
+
+    <!-- LIVE COUNTDOWN TIMERS -->
+    <div class="timer-grid">
+      <div class="timer-box">
+        <div class="timer-label">🎄 Christmas Unlocks</div>
+        <div class="timer-val" id="xmasTimer">Loading...</div>
+      </div>
+      <div class="timer-box">
+        <div class="timer-label">🎆 2027 Capsule Unlocks</div>
+        <div class="timer-val" id="nyTimer">Loading...</div>
+      </div>
+    </div>
 
     <!-- SETUP NOTICE (Hidden once Firebase config is added) -->
     <div id="setupNotice" class="card notice hidden">
@@ -309,72 +356,113 @@
     }
 
     // ==============================
-    // 2. ALL 46 CLASS PROMPTS
+    // 2. UNLOCK TIMERS (WAT / UTC+1)
+    // ==============================
+    const XMAS_UNLOCK = new Date("2026-12-25T20:00:00+01:00").getTime();
+    const NY_UNLOCK = new Date("2027-01-01T00:00:00+01:00").getTime();
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return "UNLOCKED!";
+      const totalSec = Math.floor(ms / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (d > 0) return `${d}d ${h}h ${m}m ${s}s`;
+      return `${h}h ${m}m ${s}s`;
+    }
+
+    let cachedDocs = [];
+    let wasXmasUnlocked = Date.now() >= XMAS_UNLOCK;
+    let wasNyUnlocked = Date.now() >= NY_UNLOCK;
+
+    function updateTimers() {
+      const now = Date.now();
+      document.getElementById("xmasTimer").textContent = formatCountdown(XMAS_UNLOCK - now);
+      document.getElementById("nyTimer").textContent = formatCountdown(NY_UNLOCK - now);
+
+      const xmasNow = now >= XMAS_UNLOCK;
+      const nyNow = now >= NY_UNLOCK;
+      if (xmasNow !== wasXmasUnlocked || nyNow !== wasNyUnlocked) {
+        wasXmasUnlocked = xmasNow;
+        wasNyUnlocked = nyNow;
+        if (cachedDocs.length) renderMessages(cachedDocs);
+      }
+    }
+    updateTimers();
+    setInterval(updateTimers, 1000);
+
+    // ==============================
+    // 3. REPHRASED 1-TO-1 PROMPTS
     // ==============================
     const PROMPTS = {
       "1. The Year in Review": [
-        "What was the most memorable moment for you as a member of this class?",
-        "What was the funniest thing that happened in our class this year?",
-        "What was one unexpected challenge you experienced this year?",
-        "Which class event or activity did you enjoy the most?",
-        "What was your biggest academic struggle this year?",
-        "What is one thing about this class that you will never forget?",
-        "What was your most embarrassing classroom moment?",
-        "Which experience made you realise that you were truly part of this class?"
+        "What is your most memorable moment with me in class this year?",
+        "What was the funniest moment we shared (or you saw me in) this year?",
+        "What is one thing about me you won’t forget from this year?",
+        "What is one class event or hangout where you loved having me around?"
       ],
       "2. Appreciation Corner": [
-        "Mention someone who made your year easier.",
-        "Who is one person in this class you'd like to appreciate but haven't had the opportunity to?",
-        "Mention someone whose academic dedication inspires you.",
-        "Who made you laugh when you needed it most?",
-        "Mention someone who surprised you positively this year.",
-        "Who would you like to work with on a project next year?",
-        "Mention someone you think deserves more recognition in this class.",
-        "Who has been unexpectedly kind to you?"
+        "What is one way I made your year easier?",
+        "What is something you’ve wanted to appreciate me for, but never got the chance to say?",
+        "What about my academic dedication (or hustle) inspires you?",
+        "What is a moment I made you laugh when you really needed it?",
+        "How did I surprise you positively this year?",
+        "What is something I deserve more recognition for?",
+        "What is a time I was unexpectedly kind to you?"
       ],
-      "3. How Well Do You Know Your Classmates?": [
-        "Mention someone you would like to know better.",
-        "Who in this class do you think has a hidden talent?",
-        "Who would you trust to organise an entire class event?",
-        "Who do you think would make an excellent lecturer someday?",
-        "Who is most likely to become a very successful person?",
-        "Who would you choose as your partner for a spontaneous adventure?",
-        "Who do you think has changed the most this year?",
-        "Mention someone whose personality you admire."
+      "3. Impressions & Vibes": [
+        "What is something about me you’d like to know better?",
+        "What hidden talent do you think I have?",
+        "Would you trust me to organise an entire class event—and why?",
+        "Do you think I’d make a good lecturer someday? What subject?",
+        "What do you see me becoming very successful at?",
+        "What kind of spontaneous adventure would you pick me for?",
+        "How do you think I’ve changed the most this year?",
+        "What is one thing about my personality that you genuinely admire?"
       ],
       "4. Funny Class Moments": [
-        "Who is most likely to ask a question immediately after a lecturer says, \"Any questions?\"",
-        "Who is most likely to sleep through an entire lecture?",
-        "Who is the unofficial class comedian?",
-        "Who is most likely to say, \"I haven't read anything\" and still perform excellently?",
-        "Who is most likely to disappear after lectures?",
-        "Who is the class's unofficial news correspondent?",
-        "Who is most likely to start a conversation that turns into a two-hour discussion?",
-        "Who would you nominate as the class president of procrastination?"
+        "On a scale of 1–10, how likely am I to ask a question right after a lecturer says, \"Any questions?\"",
+        "Have you ever caught me sleeping through a lecture (or fighting for my life to stay awake)?",
+        "What is my unofficial role or title in this class?",
+        "How likely am I to say \"I haven't read anything\" and still pull off a great score?",
+        "What is the funniest habit you’ve noticed about me during or after lectures?",
+        "What is one topic that could turn a 2-minute chat with me into a 2-hour debate?",
+        "Would you nominate me for class president of procrastination—yes or no?"
       ],
       "5. Reflection and Connection": [
-        "What is one thing you wish you had done differently this year?",
-        "What did being part of this class teach you about people?",
-        "What is one misconception you had about someone that changed after getting to know them?",
-        "What is one quality you have come to appreciate in your classmates?",
-        "What is something you wish we did more often as a class?",
-        "What is one thing you hope improves in our class next year?",
-        "If you could send the entire class one message, what would it be?"
+        "What is one misconception you had about me before you actually got to know me?",
+        "What is one quality of mine you’ve come to appreciate this year?",
+        "What is something you wish we did more often as coursemates/friends?",
+        "If you could send me one honest end-of-year message, what would it be?"
       ],
       "6. The Spicy But Harmless Ones": [
-        "Who did you initially think was intimidating but turned out to be approachable?",
-        "Who did you become friends with unexpectedly?",
-        "Who would you like to sit beside more often?",
-        "Who has the most contagious laughter?",
-        "Who would you describe as a walking encyclopedia?",
-        "Who is someone you didn't expect to become friends with?",
-        "Who would you like to exchange phone numbers with if you haven't already?",
-        "Who do you think deserves a special shout-out before the year ends?"
+        "Did you initially think I was intimidating before realising I’m approachable?",
+        "What’s the story behind how we became friends (or why we should)?",
+        "Rate me as a lecture seatmate—why should you sit beside me more often?",
+        "What is one word you’d use to describe my laugh or energy?",
+        "What is one subject or topic where I’m basically a walking encyclopedia?",
+        "If we haven’t exchanged numbers (or talked much yet), drop your hint or say hi!",
+        "Give me one special shout-out before the year ends."
+      ],
+      "7. 2027 New Year Time Capsule (Opens Jan 1)": [
+        "What is one trait or habit of mine you want me to keep going into 2027?",
+        "What is one habit you honestly think I should drop next year?",
+        "One prediction you have for me in 2027?",
+        "One goal or milestone you really hope I achieve next year?",
+        "A prayer or honest wish you have for me heading into the new year.",
+        "One thing we definitely need to do together (or as a class) in 2027?",
+        "Would you want to be my study/project partner next year? Why or why not?"
+      ],
+      "8. Quick Vibes & Fun Extras": [
+        "Describe me in 3 words (or 3 emojis).",
+        "If I were a song or movie character, who/what would I be?",
+        "Give me one piece of unsolicited advice I actually need."
       ]
     };
 
     // ==============================
-    // 3. STATE & ROUTING
+    // 4. STATE & ROUTING
     // ==============================
     const params = new URLSearchParams(window.location.search);
     const targetUsername = params.get("u")?.toLowerCase().trim();
@@ -443,7 +531,7 @@
     }
 
     // ==============================
-    // 4. AUTH & DATABASE ACTIONS
+    // 5. AUTH & DATABASE ACTIONS
     // ==============================
     async function handleAuth() {
       if (!isConfigured) {
@@ -494,21 +582,28 @@
         ? (document.getElementById("senderName").value.trim() || "Anonymous")
         : "Anonymous";
 
+      const category = currentMode === "prompt" ? catSelect.value : "Freeform";
       const prompt = currentMode === "prompt"
         ? document.getElementById("promptSelect").value
         : "Freeform Christmas Note";
 
+      const isNewYear = category.startsWith("7.");
+
       try {
         await db.collection("messages").add({
           toUsername: targetUsername,
+          category,
           prompt,
           text,
           sender,
           isAnonymous: currentIdentity === "anon",
+          isNewYear,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         document.getElementById("messageInput").value = "";
-        status.textContent = "Sent! Your note is now in their Unwrapped inbox.";
+        status.textContent = isNewYear
+          ? "Sealed! This note will unlock on Jan 1, 2027 at 12:00 AM."
+          : "Sent! Their Christmas note will unlock at 8:00 PM tonight.";
       } catch (e) {
         status.textContent = "Could not send: " + e.message;
       }
@@ -533,26 +628,45 @@
       db.collection("messages")
         .where("toUsername", "==", uname)
         .onSnapshot(snap => {
-          const list = document.getElementById("messagesList");
-          document.getElementById("inboxHeader").textContent = `Your Inbox (${snap.size})`;
-          if (snap.empty) {
-            list.innerHTML = `<p class="small">No notes yet. Share your link on the class group!</p>`;
-            return;
-          }
           const docs = [];
           snap.forEach(d => docs.push({ id: d.id, ...d.data() }));
           docs.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-          list.innerHTML = docs.map(m => `
-            <div class="msg-item">
-              <div class="msg-meta">
-                <strong>${m.isAnonymous ? "Anonymous" : "From: " + escapeHtml(m.sender)}</strong>
-                <span>${m.isAnonymous ? "Hidden" : "Open"}</span>
-              </div>
-              <div class="msg-prompt">${escapeHtml(m.prompt)}</div>
-              <div class="msg-body">${escapeHtml(m.text)}</div>
-            </div>
-          `).join("");
+          cachedDocs = docs;
+          renderMessages(docs);
         });
+    }
+
+    function renderMessages(docs) {
+      const list = document.getElementById("messagesList");
+      document.getElementById("inboxHeader").textContent = `Your Inbox (${docs.length})`;
+      if (!docs.length) {
+        list.innerHTML = `<p class="small">No notes yet. Share your link on the class group!</p>`;
+        return;
+      }
+      const now = Date.now();
+      list.innerHTML = docs.map(m => {
+        const isNy = m.isNewYear || (m.category && m.category.startsWith("7."));
+        const locked = isNy ? now < NY_UNLOCK : now < XMAS_UNLOCK;
+        if (locked) {
+          return `
+            <div class="msg-item locked">
+              <div class="lock-icon">${isNy ? "🎆🔒" : "🎁🔒"}</div>
+              <div class="lock-title">${isNy ? "Sealed New Year Time Capsule" : "Sealed Christmas Note"}</div>
+              <div class="lock-sub">${m.isAnonymous ? "Anonymous note" : "Open note"} &bull; Unlocks ${isNy ? "Jan 1, 2027 at 12:00 AM" : "Dec 25 at 8:00 PM"}</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="msg-item">
+            <div class="msg-meta">
+              <strong>${m.isAnonymous ? "Anonymous" : "From: " + escapeHtml(m.sender)}</strong>
+              <span>${isNy ? "2027 Capsule" : (m.isAnonymous ? "Hidden" : "Open")}</span>
+            </div>
+            <div class="msg-prompt">${escapeHtml(m.prompt)}</div>
+            <div class="msg-body">${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join("");
     }
 
     function escapeHtml(str) {
@@ -569,7 +683,7 @@
 
     function shareWhatsApp() {
       const link = document.getElementById("shareLinkText").textContent;
-      const msg = encodeURIComponent(`Send me an anonymous (or open) Christmas note on Unwrapped! ${link}`);
+      const msg = encodeURIComponent(`Send me an anonymous (or open) Christmas or 2027 New Year note on Unwrapped! ${link}`);
       window.open(`https://wa.me/?text=${msg}`, "_blank");
     }
 
